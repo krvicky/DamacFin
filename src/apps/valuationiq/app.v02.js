@@ -217,6 +217,24 @@ function pct(value, dp = 1) {
   return `${Number(value).toFixed(dp)}%`;
 }
 
+function exportTableToCSV(tableId, filename) {
+  const table = document.getElementById(tableId);
+  if (!table) return;
+  const rows = Array.from(table.querySelectorAll("tr"));
+  const csv = rows.map(row =>
+    Array.from(row.querySelectorAll("th, td"))
+      .map(cell => `"${cell.innerText.replace(/"/g, '""')}"`)
+      .join(",")
+  ).join("\n");
+  const blob = new Blob([csv], { type: "text/csv" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename || "export.csv";
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
 function riskLabel(score) {
   if (score >= 70) return "High risk";
   if (score >= 48) return "Moderate risk";
@@ -443,6 +461,24 @@ function applyToolResult(result, toolName = "") {
   render();
   if (result.narrative) {
     setVoiceState("Speaking", result.narrative.headline);
+  }
+
+  // Mark workflow steps done
+  const wfMap = {
+    scenario: "wfStepOpportunity", comparison: "wfStepOpportunity",
+    sensitivity: "wfStepOpportunity", risk: "wfStepOpportunity",
+    cashflow: "wfStepOpportunity", value_drivers: "wfStepOpportunity",
+    football_field: "wfStepValuation", wacc_stack: "wfStepValuation",
+    build_vs_buy: "wfStepValuation", precedent_comps: "wfStepValuation",
+    dc_drivers: "wfStepValuation",
+    quality_of_earnings: "wfStepDD", synergy_model: "wfStepDD",
+    due_diligence: "wfStepDD", evidence_chain: "wfStepDD",
+    approval_gate: "wfStepGate", board_memo: "wfStepGate"
+  };
+  const wfStepId = wfMap[result.type];
+  if (wfStepId) {
+    const stepEl = document.getElementById(wfStepId);
+    if (stepEl) stepEl.classList.add("done");
   }
 }
 
@@ -900,11 +936,11 @@ function renderQoE() {
 
   if (elements.qoeAdjustments) {
     const adjRows = qoe.adjustments.map((a) => `
-      <div class="qoe-adj-row">
-        <span>${a.item}</span>
-        <span class="qoe-adj-category">${a.category.replace("_", " ")}</span>
-        <span class="qoe-adj-amount ${a.amount > 0 ? "positive" : "negative"}">${a.amount > 0 ? "+" : ""}${a.amount} AED m</span>
-      </div>`).join("");
+      <tr class="qoe-adj-row">
+        <td>${a.item}</td>
+        <td class="qoe-adj-category">${a.category.replace("_", " ")}</td>
+        <td class="qoe-adj-amount ${a.amount > 0 ? "positive" : "negative"}">${a.amount > 0 ? "+" : ""}${a.amount} AED m</td>
+      </tr>`).join("");
 
     const adj = (qoe.normalizedEbitda - qoe.reportedEbitda);
     const adjSign = adj >= 0 ? "+" : "";
@@ -917,7 +953,9 @@ function renderQoE() {
       · EV impact at 9.5×: <strong>${money(qoe.normalizedEbitda * 9.5)}</strong>
     </div>`;
 
-    elements.qoeAdjustments.innerHTML = adjRows +
+    elements.qoeAdjustments.innerHTML =
+      `<button class="export-csv-btn" onclick="exportTableToCSV('qoeAdjustmentsTable', 'qoe-adjustments.csv')">↓ CSV</button>` +
+      `<table id="qoeAdjustmentsTable"><thead><tr><th>Item</th><th>Category</th><th>Amount</th></tr></thead><tbody>${adjRows}</tbody></table>` +
       `<div style="margin-top:12px;padding:10px;background:#f8f9fa;border-radius:6px;font-size:0.84rem">
         <strong>EV impact at 9.5×:</strong>
         <span style="color:${qoe.effectOnEV < 0 ? "var(--rose)" : "var(--teal)"}; font-weight:900; margin-left:8px">
@@ -1091,6 +1129,11 @@ function renderApprovalGate() {
   const gates = state.approvalGates;
   if (!gates.length || !elements.approvalGatePanel) return;
 
+  if (state.approvalGates?.length > 0) {
+    const latestGate = state.approvalGates[state.approvalGates.length - 1];
+    document.title = `ValuationIQ | ${latestGate.version || "IC-v1.0"} — Frozen`;
+  }
+
   const gate = gates[gates.length - 1];
   const metricRows = Object.entries(gate.metrics).map(([k, v]) => `
     <div class="gate-metric-row">
@@ -1222,7 +1265,8 @@ function renderPrecedentComps() {
   }).join("");
 
   elements.compsTable.innerHTML = `
-    <table class="comps-table">
+    <button class="export-csv-btn" onclick="exportTableToCSV('compsTableEl', 'precedent-comps.csv')">↓ CSV</button>
+    <table id="compsTableEl" class="comps-table">
       <thead><tr>
         <th>Deal</th><th>Region</th><th>Year</th><th>MW</th>
         <th>EV (AEDm)</th><th>EV/EBITDA</th><th>EV/MW (AEDm)</th><th>Note</th>
@@ -1747,6 +1791,16 @@ document.addEventListener("keydown", (e) => {
     e.preventDefault();
     elements.micButton.click();
   }
+});
+
+document.getElementById("presentationBtn")?.addEventListener("click", () => {
+  document.body.classList.toggle("presentation-mode");
+  const btn = document.getElementById("presentationBtn");
+  if (btn) btn.textContent = document.body.classList.contains("presentation-mode") ? "✕ Exit" : "⬜ Present";
+});
+
+document.getElementById("printMemoButton")?.addEventListener("click", () => {
+  window.print();
 });
 
 checkApiStatus();
