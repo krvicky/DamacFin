@@ -1276,3 +1276,41 @@ body.presentation-mode .voice-console {
   background: var(--paper);
   color: var(--navy);
 }
+
+/* Fix: neutralize nav-sticky-wrapper (removed from HTML, keep CSS harmless) */
+.nav-sticky-wrapper {
+  position: static;
+  box-shadow: none;
+  border-bottom: none;
+  background: transparent;
+}
+
+/* Fix: hide old phase-strip if it remains anywhere */
+.phase-strip { display: none; }
+
+/* Fix: AED m word-wrap in KPI cards */
+.decision-strip strong { white-space: nowrap; }
+
+/* Phase separators inside vertical nav */
+.phase-sep {
+  font-size: 0.52rem;
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--muted);
+  width: 100%;
+  text-align: center;
+  padding: 8px 0 2px;
+  border-top: 1px solid var(--line);
+  margin-top: 4px;
+  line-height: 1;
+}
+.phase-sep:first-child,
+.logo + .phase-sep {
+  border-top: none;
+  margin-top: 0;
+  padding-top: 4px;
+}
+.phase-sep.active {
+  color: var(--teal);
+}

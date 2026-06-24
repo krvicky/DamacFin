@@ -15,15 +15,9 @@
   </head>
   <body>
     <div class="app">
-      <div class="nav-sticky-wrapper">
-      <div class="phase-strip" aria-hidden="true">
-        <span class="phase-label" data-phase="opportunity">① Opportunity</span>
-        <span class="phase-label" data-phase="valuation">② Valuation</span>
-        <span class="phase-label" data-phase="dd">③ Due Diligence</span>
-        <span class="phase-label" data-phase="governance">④ Governance</span>
-      </div>
       <nav class="nav" aria-label="Analysis sections">
         <div class="logo">V</div>
+        <div class="phase-sep" data-phase="opportunity" aria-hidden="true">Opp.</div>
         <button class="nav-btn tab active" data-tab="overview" title="Investment Overview">
           <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
           Overview
@@ -40,6 +34,7 @@
           <svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></svg>
           Cash Flow
         </button>
+        <div class="phase-sep" data-phase="valuation" aria-hidden="true">Val.</div>
         <button class="nav-btn tab" data-tab="valuation" title="Valuation Methods">
           <svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 14l4-4 3 3 5-6"/></svg>
           Valuation
@@ -56,6 +51,7 @@
           <svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/></svg>
           Comps
         </button>
+        <div class="phase-sep" data-phase="dd" aria-hidden="true">DD</div>
         <button class="nav-btn tab" data-tab="qoe" title="Quality of Earnings">
           <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/><path d="M8.5 11.5 10.5 13.5 14 10"/></svg>
           Quality
@@ -68,6 +64,7 @@
           <svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>
           Audit Trail
         </button>
+        <div class="phase-sep" data-phase="governance" aria-hidden="true">Gate</div>
         <button class="nav-btn tab" data-tab="approvalgate" title="Approval Gate">
           <svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
           Approval
@@ -75,7 +72,6 @@
         <div class="nav-sp"></div>
         <div class="ver-chip">v2.0</div>
       </nav>
-      </div>
 
       <main class="main">
         <div class="topbar">

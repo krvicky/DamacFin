@@ -210,7 +210,7 @@ const financeHandlers = {
 };
 
 function money(value) {
-  return `${Number(value).toLocaleString("en-US")} AED m`;
+  return `${Number(value).toLocaleString("en-US")} AED m`;
 }
 
 function pct(value, dp = 1) {
@@ -262,15 +262,15 @@ function setActiveTab(id) {
   document.querySelectorAll(".tab-panel").forEach((panel) => {
     panel.classList.toggle("active", panel.id === id);
   });
-  // Highlight the correct phase label
+  // Highlight the correct phase separator
   const phaseMap = {
     overview: "opportunity", scenarios: "opportunity", risk: "opportunity", cashflow: "opportunity",
     valuation: "valuation", wacc: "valuation", buildvbuy: "valuation", comps: "valuation",
     qoe: "dd", synergies: "dd", evidence: "dd",
     approvalgate: "governance"
   };
-  document.querySelectorAll(".phase-label").forEach(label => {
-    label.classList.toggle("active", label.dataset.phase === phaseMap[id]);
+  document.querySelectorAll(".phase-sep").forEach(sep => {
+    sep.classList.toggle("active", sep.dataset.phase === phaseMap[id]);
   });
 }
 
