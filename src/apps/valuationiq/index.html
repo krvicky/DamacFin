@@ -14,7 +14,14 @@
   </head>
   <body>
     <div class="app">
-      <nav class="nav" aria-label="Sections">
+      <div class="nav-sticky-wrapper">
+      <div class="phase-strip" aria-hidden="true">
+        <span class="phase-label" data-phase="opportunity">① Opportunity</span>
+        <span class="phase-label" data-phase="valuation">② Valuation</span>
+        <span class="phase-label" data-phase="dd">③ Due Diligence</span>
+        <span class="phase-label" data-phase="governance">④ Governance</span>
+      </div>
+      <nav class="nav" aria-label="Analysis sections">
         <div class="logo">V</div>
         <button class="nav-btn tab active" data-tab="overview" title="Investment Overview">
           <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
@@ -67,6 +74,7 @@
         <div class="nav-sp"></div>
         <div class="ver-chip">v2.0</div>
       </nav>
+      </div>
 
       <main class="main">
         <div class="topbar">

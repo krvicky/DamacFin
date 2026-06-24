@@ -226,6 +226,11 @@ function riskLabel(score) {
 function setVoiceState(label, detail) {
   elements.voiceState.textContent = label;
   if (detail) elements.latestTranscript.textContent = detail;
+  const lc = label.toLowerCase();
+  const isListening = lc.includes("listening");
+  const isThinking  = lc.includes("thinking") || lc.includes("cfo asked") || lc.includes("running");
+  elements.micButton.classList.toggle("listening", isListening);
+  elements.micButton.classList.toggle("thinking",  isThinking);
 }
 
 function withActiveModel(args = {}) {
@@ -238,6 +243,16 @@ function setActiveTab(id) {
   });
   document.querySelectorAll(".tab-panel").forEach((panel) => {
     panel.classList.toggle("active", panel.id === id);
+  });
+  // Highlight the correct phase label
+  const phaseMap = {
+    overview: "opportunity", scenarios: "opportunity", risk: "opportunity", cashflow: "opportunity",
+    valuation: "valuation", wacc: "valuation", buildvbuy: "valuation", comps: "valuation",
+    qoe: "dd", synergies: "dd", evidence: "dd",
+    approvalgate: "governance"
+  };
+  document.querySelectorAll(".phase-label").forEach(label => {
+    label.classList.toggle("active", label.dataset.phase === phaseMap[id]);
   });
 }
 
@@ -989,6 +1004,21 @@ function renderEvidenceChain() {
             <span class="dd-risk-badge high">Missing</span>
           </div>`).join("");
   }
+
+  let readyBanner = document.getElementById("readyToFreezeBanner");
+  if (!readyBanner) {
+    readyBanner = document.createElement("div");
+    readyBanner.id = "readyToFreezeBanner";
+    readyBanner.className = "ready-to-freeze-banner";
+    const evidencePanel = document.getElementById("evidenceChainPanel") || document.getElementById("evidenceGaps")?.parentElement;
+    if (evidencePanel) evidencePanel.prepend(readyBanner);
+  }
+  if (state.evidenceChain?.readyToFreeze && state.evidenceChain?.traceabilityScore >= 85) {
+    readyBanner.hidden = false;
+    readyBanner.textContent = `Audit complete (${state.evidenceChain.traceabilityScore}% traceability) — say "Freeze the approval gate as IC-v1.0" to lock.`;
+  } else {
+    readyBanner.hidden = true;
+  }
 }
 
 function renderApprovalGate() {
@@ -1285,8 +1315,10 @@ function handleTypedPrompt(prompt) {
   if (!prompt.trim()) return;
   setVoiceState("Typed fallback", prompt);
   const [toolName, args] = inferToolFromPrompt(prompt);
+  setVoiceState("Thinking", `→ Running: ${toolName.replace(/_/g, " ")}…`);
   const result = financeHandlers[toolName](args);
   applyToolResult(result, toolName);
+  setVoiceState("Ready", `✓ ${toolName.replace(/_/g, " ")} complete`);
 }
 
 function updateApiKeyBtn() {
@@ -1498,8 +1530,10 @@ function executeRealtimeTool(callId, name, argsText) {
     args = withActiveModel(args);
   }
 
+  setVoiceState("Thinking", `→ Running: ${name.replace(/_/g, " ")}…`);
   const result = financeHandlers[name](args);
   applyToolResult(result, name);
+  setVoiceState("Listening with GPT Realtime", `✓ ${name.replace(/_/g, " ")} complete`);
 
   sendRealtimeEvent({
     type: "conversation.item.create",
@@ -1629,6 +1663,13 @@ document.getElementById("freezeModalCancel")?.addEventListener("click", () => {
 });
 elements.boardMemoButton?.addEventListener("click", () =>
   applyToolResult(generateBoardMemo({ gate: state.approvalGates[state.approvalGates.length - 1] || {} }), "generate_board_memo"));
+
+document.addEventListener("keydown", (e) => {
+  if ((e.code === "Space" || e.key === " ") && e.target === document.body) {
+    e.preventDefault();
+    elements.micButton.click();
+  }
+});
 
 checkApiStatus();
 render();
