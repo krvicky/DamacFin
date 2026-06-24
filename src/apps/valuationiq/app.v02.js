@@ -210,7 +210,11 @@ const financeHandlers = {
 };
 
 function money(value) {
-  return `${value.toLocaleString("en-US")} AEDm`;
+  return `${Number(value).toLocaleString("en-US")} AED m`;
+}
+
+function pct(value, dp = 1) {
+  return `${Number(value).toFixed(dp)}%`;
 }
 
 function riskLabel(score) {
@@ -452,23 +456,23 @@ function renderMetrics() {
   elements.metricRiskText.textContent = riskLabel(m.riskScore);
 
   renderComputedKpi(elements.metricIrrNew, label, latest ? `${latest.irr}%` : "", latest ? Math.round((latest.irr - baseline.irr) * 10) / 10 : null, " pts");
-  renderComputedKpi(elements.metricNpvNew, label, latest ? money(latest.npv) : "", latest ? Math.round(latest.npv - baseline.npv) : null, " AEDm");
-  renderComputedKpi(elements.metricCapexNew, label, latest ? money(latest.totalCapex) : "", latest ? Math.round(latest.totalCapex - baseline.totalCapex) : null, " AEDm");
+  renderComputedKpi(elements.metricNpvNew, label, latest ? money(latest.npv) : "", latest ? Math.round(latest.npv - baseline.npv) : null, " AED m");
+  renderComputedKpi(elements.metricCapexNew, label, latest ? money(latest.totalCapex) : "", latest ? Math.round(latest.totalCapex - baseline.totalCapex) : null, " AED m");
   renderComputedKpi(elements.metricRiskNew, label, latest ? `${latest.riskScore}/100` : "", latest ? latest.riskScore - baseline.riskScore : null, " pts");
 
   // v02 EV KPIs:
   const ff = state.footballField;
   if (elements.metricEv) {
-    elements.metricEv.textContent = ff ? `${ff.enterpriseValue.mid.toLocaleString("en-US")} AEDm` : "--";
+    elements.metricEv.textContent = ff ? `${ff.enterpriseValue.mid.toLocaleString("en-US")} AED m` : "--";
     if (elements.metricEvSub && ff) {
-      elements.metricEvSub.textContent = `Range ${ff.enterpriseValue.low.toLocaleString()}–${ff.enterpriseValue.high.toLocaleString()} AEDm`;
+      elements.metricEvSub.textContent = `Range ${ff.enterpriseValue.low.toLocaleString()}–${ff.enterpriseValue.high.toLocaleString()} AED m`;
     }
   }
   if (elements.metricEvMw) {
-    elements.metricEvMw.textContent = ff ? `${ff.impliedEVPerMW.mid} AEDm/MW` : "--";
+    elements.metricEvMw.textContent = ff ? `${ff.impliedEVPerMW.mid} AED m/MW` : "--";
   }
   // No delta for EV/EV/MW since there's no separate "baseline" football field — clear computed-kpi
-  if (elements.metricEvNew) renderComputedKpi(elements.metricEvNew, ff ? "Football field mid" : "", ff ? `${ff.enterpriseValue.mid} AEDm` : "", null);
+  if (elements.metricEvNew) renderComputedKpi(elements.metricEvNew, ff ? "Football field mid" : "", ff ? `${ff.enterpriseValue.mid} AED m` : "", null);
   if (elements.metricEvMwNew) renderComputedKpi(elements.metricEvMwNew, ff ? "Implied" : "", ff ? `${ff.impliedEVPerMW.mid}` : "", null);
 }
 
@@ -560,7 +564,7 @@ function renderSensitivity() {
       return `
         <div class="sensitivity-row">
           <strong>${item.lever}</strong>
-          <div class="bar-track"><div class="bar-fill ${item.irrDelta < 0 ? "rose" : ""}" style="width:${width}%"></div></div>
+          <div class="bar-track"><div class="lever-bar ${item.irrDelta >= 0 ? 'positive' : 'negative'} bar-fill ${item.irrDelta < 0 ? "rose" : ""}" style="width:${width}%"></div></div>
           <span>${item.irrDelta > 0 ? "+" : ""}${item.irrDelta} pts IRR</span>
         </div>
       `;
@@ -591,7 +595,7 @@ function renderValueDrivers() {
         .map((driver) => `
           <div class="driver-row">
             <strong>#${driver.rank} ${driver.driver}<span class="badge">${driver.analystMode}</span></strong>
-            <span>${driver.irrImpact > 0 ? "+" : ""}${driver.irrImpact} pts IRR, ${driver.npvImpact > 0 ? "+" : ""}${driver.npvImpact} AEDm NPV</span>
+            <span>${driver.irrImpact > 0 ? "+" : ""}${driver.irrImpact} pts IRR, ${driver.npvImpact > 0 ? "+" : ""}${driver.npvImpact} AED m NPV</span>
           </div>
         `)
         .join("")
@@ -703,7 +707,7 @@ function renderFootballField() {
   // Consensus band
   const cx1 = scaleX(ff.enterpriseValue.low), cx2 = scaleX(ff.enterpriseValue.high);
   const consensusBand = `<rect x="${cx1}" y="${margin.top}" width="${cx2 - cx1}" height="${chartHeight}" rx="4" fill="rgba(240, 140, 30,0.07)" stroke="var(--teal)" stroke-width="1.5" stroke-dasharray="5 3"></rect>
-    <text x="${scaleX(ff.enterpriseValue.mid)}" y="${margin.top - 8}" text-anchor="middle" class="ff-value-label" fill="var(--teal)">Consensus ${ff.enterpriseValue.mid.toLocaleString()} AEDm</text>`;
+    <text x="${scaleX(ff.enterpriseValue.mid)}" y="${margin.top - 8}" text-anchor="middle" class="ff-value-label" fill="var(--teal)">Consensus ${ff.enterpriseValue.mid.toLocaleString()} AED m</text>`;
 
   elements.footballFieldChart.innerHTML = `<svg class="football-field-svg" viewBox="0 0 ${svgWidth} ${svgHeight}" role="img" aria-label="Football field enterprise value">
     ${consensusBand}${methodRows}
@@ -776,8 +780,8 @@ function renderWaccStack() {
     return `<tr class="${isBase ? "base-row" : ""}">
       <td>${row.waccPct}%${isBase ? " (base)" : ""}</td>
       <td>${row.bpsDelta > 0 ? "+" : ""}${row.bpsDelta} bps</td>
-      <td>${row.ev.toLocaleString()} AEDm</td>
-      <td class="${deltaClass}">${row.evDeltaVsBase > 0 ? "+" : ""}${row.evDeltaVsBase === 0 ? "—" : row.evDeltaVsBase.toLocaleString() + " AEDm"}</td>
+      <td>${row.ev.toLocaleString()} AED m</td>
+      <td class="${deltaClass}">${row.evDeltaVsBase > 0 ? "+" : ""}${row.evDeltaVsBase === 0 ? "—" : row.evDeltaVsBase.toLocaleString() + " AED m"}</td>
     </tr>`;
   }).join("");
   elements.waccSensitivityGrid.innerHTML = `<table class="wacc-grid-table">
@@ -798,9 +802,9 @@ function renderEvSensitivity() {
     const width = Math.max(8, Math.abs(item.evDelta) / maxEvDrop * 100);
     return `<div class="ev-sensitivity-row">
       <strong>${item.lever}</strong>
-      <div class="bar-track"><div class="bar-fill ${item.evDelta < 0 ? "rose" : ""}" style="width:${width}%"></div></div>
+      <div class="bar-track"><div class="lever-bar ${item.irrDelta >= 0 ? 'positive' : 'negative'} bar-fill ${item.evDelta < 0 ? "rose" : ""}" style="width:${width}%"></div></div>
       <span style="text-align:right">${item.irrDelta > 0 ? "+" : ""}${item.irrDelta} pts IRR</span>
-      <span style="text-align:right;color:${item.evDelta < 0 ? "var(--rose)" : "var(--teal)"}; font-weight:800">${item.evDelta > 0 ? "+" : ""}${item.evDelta} AEDm EV</span>
+      <span style="text-align:right;color:${item.evDelta < 0 ? "var(--rose)" : "var(--teal)"}; font-weight:800">${item.evDelta > 0 ? "+" : ""}${item.evDelta} AED m EV</span>
     </div>`;
   }).join("");
 }
@@ -839,13 +843,13 @@ function renderQoE() {
       <div class="qoe-adj-row">
         <span>${a.item}</span>
         <span class="qoe-adj-category">${a.category.replace("_", " ")}</span>
-        <span class="qoe-adj-amount ${a.amount > 0 ? "positive" : "negative"}">${a.amount > 0 ? "+" : ""}${a.amount} AEDm</span>
+        <span class="qoe-adj-amount ${a.amount > 0 ? "positive" : "negative"}">${a.amount > 0 ? "+" : ""}${a.amount} AED m</span>
       </div>`).join("");
     elements.qoeAdjustments.innerHTML = adjRows +
       `<div style="margin-top:12px;padding:10px;background:#f8f9fa;border-radius:6px;font-size:0.84rem">
         <strong>EV impact at 9.5×:</strong>
         <span style="color:${qoe.effectOnEV < 0 ? "var(--rose)" : "var(--teal)"}; font-weight:900; margin-left:8px">
-          ${qoe.effectOnEV > 0 ? "+" : ""}${qoe.effectOnEV} AEDm
+          ${qoe.effectOnEV > 0 ? "+" : ""}${qoe.effectOnEV} AED m
         </span>
         <span style="color:var(--muted); margin-left:8px">(Reported EV: ${qoe.reportedEV} → Normalised: ${qoe.normalisedEV})</span>
       </div>
@@ -1003,13 +1007,22 @@ function renderApprovalGate() {
       <span class="gate-frozen-badge">FROZEN</span>
       <div>
         <div style="font-size:0.9rem;font-weight:800;color:var(--navy)">${gate.version}</div>
-        <div class="gate-hash">${gate.hashDigest}</div>
+        <div class="gate-hash"><span class="hash-digest">${gate.hashDigest}</span><button class="copy-hash-btn" data-hash="${gate.hashDigest}">Copy hash</button></div>
         <div style="font-size:0.75rem;color:var(--muted);margin-top:2px">${new Date(gate.timestamp).toLocaleString("en-GB")}</div>
       </div>
     </div>
     ${metricRows}
     <p style="margin-top:12px;font-size:0.78rem;color:var(--muted)">${gate.evidenceCount} evidence entries · ${gate.frozenBy}</p>
   `;
+
+  document.querySelectorAll(".copy-hash-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      navigator.clipboard.writeText(btn.dataset.hash).then(() => {
+        btn.textContent = "Copied ✓";
+        setTimeout(() => { btn.textContent = "Copy hash"; }, 1500);
+      });
+    });
+  });
 }
 
 function renderBoardMemo() {
@@ -1599,8 +1612,21 @@ elements.synergyButton?.addEventListener("click", () =>
 // v02 Phase 4 button event listeners:
 elements.evidenceButton?.addEventListener("click", () =>
   applyToolResult(buildEvidenceChain({ evidenceLog: state.evidenceLog }), "build_evidence_chain"));
-elements.freezeGateButton?.addEventListener("click", () =>
-  applyToolResult(freezeApprovalGate({ version: "IC-v1.0", evidenceLog: state.evidenceLog, metrics: extractCurrentMetrics() }), "freeze_approval_gate"));
+elements.freezeGateButton?.addEventListener("click", () => {
+  const modal = document.getElementById("freezeModal");
+  if (modal) modal.hidden = false;
+});
+
+document.getElementById("freezeModalConfirm")?.addEventListener("click", () => {
+  const modal = document.getElementById("freezeModal");
+  if (modal) modal.hidden = true;
+  handleTypedPrompt("Freeze the approval gate as IC-v1.0.");
+});
+
+document.getElementById("freezeModalCancel")?.addEventListener("click", () => {
+  const modal = document.getElementById("freezeModal");
+  if (modal) modal.hidden = true;
+});
 elements.boardMemoButton?.addEventListener("click", () =>
   applyToolResult(generateBoardMemo({ gate: state.approvalGates[state.approvalGates.length - 1] || {} }), "generate_board_memo"));
 

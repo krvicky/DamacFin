@@ -32,10 +32,6 @@
           <svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></svg>
           Cash Flow
         </button>
-        <button class="nav-btn tab" data-tab="controls" title="Controls Risk">
-          <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg>
-          Controls
-        </button>
         <button class="nav-btn tab" data-tab="valuation" title="Valuation Methods">
           <svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 14l4-4 3 3 5-6"/></svg>
           Valuation
@@ -54,7 +50,7 @@
         </button>
         <button class="nav-btn tab" data-tab="qoe" title="Quality of Earnings">
           <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/><path d="M8.5 11.5 10.5 13.5 14 10"/></svg>
-          QoE
+          Quality
         </button>
         <button class="nav-btn tab" data-tab="synergies" title="Synergy Model">
           <svg viewBox="0 0 24 24"><circle cx="7" cy="12" r="4"/><circle cx="17" cy="12" r="4"/></svg>
@@ -62,7 +58,7 @@
         </button>
         <button class="nav-btn tab" data-tab="evidence" title="Evidence Chain">
           <svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>
-          Evidence
+          Audit Trail
         </button>
         <button class="nav-btn tab" data-tab="approvalgate" title="Approval Gate">
           <svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
@@ -114,13 +110,13 @@
           </article>
           <article>
             <span>Enterprise Value</span>
-            <strong id="metricEv">--</strong>
+            <strong id="metricEv"><span class="kpi-pending">Run Valuation</span></strong>
             <div id="metricEvNew" class="computed-kpi"></div>
             <small id="metricEvSub">Football field midpoint, AEDm</small>
           </article>
           <article>
             <span>EV / MW</span>
-            <strong id="metricEvMw">--</strong>
+            <strong id="metricEvMw"><span class="kpi-pending">Run Valuation</span></strong>
             <div id="metricEvMwNew" class="computed-kpi"></div>
             <small>AEDm per contracted MW</small>
           </article>
@@ -135,7 +131,7 @@
                   <span class="kicker">FIN-01 + FIN-05 + FIN-06</span>
                   <h2 id="scenarioTitle">Data Center investment case</h2>
                 </div>
-                <select id="scenarioSelect" aria-label="Scenario">
+                <select id="scenarioSelect" class="scenario-select" aria-label="Scenario">
                   <option value="base">Base Case</option>
                   <option value="upside">Upside Case</option>
                   <option value="downside">Downside Case</option>
@@ -232,35 +228,6 @@
                 </thead>
                 <tbody id="cashFlowTable"></tbody>
               </table>
-            </div>
-          </div>
-        </section>
-
-        <section class="tab-panel" id="controls">
-          <div class="panel-grid">
-            <div class="module wide">
-              <h2>Financial control and compliance risk</h2>
-              <div class="controls-grid">
-                <article>
-                  <span>FIN-24</span>
-                  <strong>Trial Balance Scrutiny</strong>
-                  <p>AI reasoning flags high-risk and high-opportunity accounts before close.</p>
-                </article>
-                <article>
-                  <span>FIN-27</span>
-                  <strong>Governance AI</strong>
-                  <p>Continuous control testing and audit coordination for always-ready finance.</p>
-                </article>
-                <article>
-                  <span>FIN-28</span>
-                  <strong>IFRS Checklist</strong>
-                  <p>Automated compliance checklist monitoring with executive exception views.</p>
-                </article>
-              </div>
-            </div>
-            <div class="module">
-              <h2>Alternate demo angle</h2>
-              <p class="callout">Position this as a secondary risk lens after the valuation conversation lands.</p>
             </div>
           </div>
         </section>
@@ -543,6 +510,16 @@
         <div class="api-key-modal__actions">
           <button id="apiKeySave" class="api-key-save-btn">Apply</button>
           <button id="apiKeyCancel" class="api-key-cancel-btn">Cancel</button>
+        </div>
+      </div>
+    </div>
+    <div id="freezeModal" class="freeze-modal" hidden>
+      <div class="freeze-modal__box">
+        <h3>Freeze Approval Gate?</h3>
+        <p>This action locks the current metrics and generates a tamper-evident hash. It cannot be undone.</p>
+        <div class="freeze-modal__actions">
+          <button id="freezeModalConfirm" class="freeze-modal__confirm">Yes, Freeze Gate</button>
+          <button id="freezeModalCancel" class="freeze-modal__cancel">Cancel</button>
         </div>
       </div>
     </div>
